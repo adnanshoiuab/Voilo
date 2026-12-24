@@ -9,6 +9,7 @@
         <x-nav-link url="/jobs" :active="request()->is('jobs')" icon="briefcase">All Jobs</x-nav-link>
         @auth
         <x-nav-link url="/bookmarks" :active="request()->is('bookmarks')" icon="bookmark">Saved Jobs</x-nav-link>
+        <a href="{{ route('matched-jobs.index') }}" class="text-white hover:underline">Matched Jobs</a>
         <a href="{{ route('applications.index') }}" class="text-white hover:underline">My Applications</a>
         <a href="{{ route('saved-searches.index') }}" class="text-white hover:underline">Saved Searches</a>
         
@@ -38,6 +39,7 @@
     <x-nav-link url="/jobs" :active="request()->is('jobs')" :mobile="true" icon="briefcase">All Jobs</x-nav-link>
     @auth
     <x-nav-link url="/bookmarks" :active="request()->is('bookmarks')" :mobile="true" icon="bookmark">Saved Jobs</x-nav-link>
+    <x-nav-link url="{{ route('matched-jobs.index') }}" :active="request()->routeIs('matched-jobs.index')" :mobile="true" icon="bullseye">Matched Jobs</x-nav-link>
     <x-nav-link url="{{ route('applications.index') }}" :active="request()->routeIs('applications.index')" :mobile="true" icon="file-lines">My Applications</x-nav-link>
     <x-nav-link url="{{ route('saved-searches.index') }}" :active="request()->routeIs('saved-searches.index')" :mobile="true" icon="magnifying-glass">Saved Searches</x-nav-link>
     <x-nav-link url="/dashboard" :active="request()->is('dashboard')" :mobile="true" icon="gauge">Dashboard</x-nav-link>

@@ -14,6 +14,7 @@ class DashboardController extends Controller
     {
         // Get logged in user
         $user = Auth::user();
+        $user->load('skills');
 
         // Get the user listings
         $jobs = Job::where('user_id', $user->id)

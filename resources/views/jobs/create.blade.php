@@ -18,6 +18,20 @@
 
             <x-inputs.text-area id="requirements" name="requirements" label="Requirements" placeholder="Bachelor's degree in Computer Science" />
 
+            <fieldset class="mb-4">
+                <legend class="block text-gray-700 mb-2">Required skills (select at least one for candidate matching)</legend>
+                <div class="grid grid-cols-2 gap-2">
+                    @foreach($skills as $skill)
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="required_skills[]" value="{{ $skill->id }}" @checked(in_array($skill->id, old('required_skills', [])))>
+                            <span>{{ $skill->name }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('required_skills')<p class="text-red-500 text-sm mt-1">{{ $message }}</p>@enderror
+                @error('required_skills.*')<p class="text-red-500 text-sm mt-1">{{ $message }}</p>@enderror
+            </fieldset>
+
             <x-inputs.text-area id="benefits" name="benefits" label="Benefits" placeholder="Health insurance, 401k, paid time off" />
 
             <x-inputs.text id="tags" name="tags" label="Tags (comma-separated)" placeholder="development, coding, java, python" />

@@ -71,6 +71,14 @@
                 @endif
 
                 @auth
+                    <a href="{{ route('jobs.ai-tools', $job) }}" class="my-5 flex items-center justify-between gap-4 rounded-lg bg-indigo-700 px-5 py-4 text-white shadow-md transition hover:bg-indigo-800">
+                        <span>
+                            <span class="block text-lg font-semibold">Explore AI Career Tools</span>
+                            <span class="block text-sm text-indigo-100">See what could make your next application stand out.</span>
+                        </span>
+                        <span class="shrink-0 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-indigo-800">Early access</span>
+                    </a>
+
                 <p class="my-5">
                     Put "Job Application" as the subject of your email
                     and attach your resume.
@@ -80,7 +88,7 @@
                     <button @click="open = true" class="block w-full text-center px-5 py-2.5 shadow-sm rounded border text-base font-medium cursor-pointer text-indigo-700 bg-indigo-100 hover:bg-indigo-200">
                         Apply Now
                     </button>
-                    <div x-cloak x-show="open" class="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50">
+                    <div x-cloak x-show="open" class="fixed inset-0 flex items-center justify-center bg-gray-900/50">
                         <div @click.away="open = false" class="bg-white p-6 rounded-lg shadow-md w-full max-w-md">
                             <h3 class="text-lg font-semibold mb-4">
                                 Apply for {{ $job->title }}
@@ -129,7 +137,7 @@
             </p>
             @endif
             @if($job->company_website)
-            <a href="{{ $job->company_website }}" target="_blank" class="text-blue-500">Visit Website</a>
+            <a href="{{ $job->company_website }}" target="_blank" rel="noopener noreferrer" class="text-blue-500">Visit Website</a>
             @endif
 
             {{-- Bookmark button --}}

@@ -29,6 +29,20 @@
                 <x-inputs.text id="portfolio_url" name="portfolio_url" label="Portfolio URL" type="url" value="{{ $user->portfolio_url }}" />
 
                 <x-inputs.file id="avatar" name="avatar" label="upload avatar" />
+                <x-inputs.file id="profile_cv" name="profile_cv" label="Private profile CV (searchable PDF or DOCX, max 5 MB)" />
+                @if($user->profile_cv_path)
+                    <p class="text-sm text-gray-600 mb-2">A private profile CV is saved and is only used for your matching and local AI features.</p>
+                    <label class="flex items-center gap-2 mb-4">
+                        <input type="checkbox" name="remove_profile_cv" value="1">
+                        <span>Remove my profile CV</span>
+                    </label>
+                @endif
+                @if($user->profile_cv_text)
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-700 font-semibold">Skills identified from your CV</p>
+                        <p class="text-sm text-gray-600">{{ $user->skills->pluck('name')->join(', ') ?: 'No taxonomy skills found yet.' }}</p>
+                    </div>
+                @endif
 
                 <label class="flex items-center gap-2 mb-4">
                     <input type="checkbox" name="profile_is_public" value="1" @checked(old('profile_is_public', $user->profile_is_public))>
