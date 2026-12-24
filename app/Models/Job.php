@@ -51,4 +51,9 @@ class Job extends Model
     {
         return $this->hasMany(Applicant::class);
     }
+
+    public function requiredSkills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class)->withTimestamps();
+    }
 }

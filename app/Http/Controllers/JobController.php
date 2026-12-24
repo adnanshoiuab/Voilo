@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Job;
+use App\Models\Skill;
+use App\Services\JobMatchService;
 use App\Services\JobSearch;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +30,9 @@ class JobController extends Controller
     // @route GET /jobs/create
     public function create(): View
     {
-        return view('jobs.create');
+        return view('jobs.create', [
+            'skills' => Skill::query()->orderBy('name')->get(),
+        ]);
     }
 
     // @desc Save job to database
@@ -60,26 +64,37 @@ class JobController extends Controller
             'company_description' => 'nullable|string',
             'company_logo' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'company_website' => 'nullable|url',
+            'required_skills' => ['required', 'array', 'min:1', 'max:20'],
+            'required_skills.*' => ['integer', 'distinct', Rule::exists('skills', 'id')],
 
         ]);
 
         $validatedData['user_id'] = $request->user()->id;
+        $requiredSkillIds = $validatedData['required_skills'] ?? [];
+        unset($validatedData['required_skills']);
 
         if ($request->hasFile('company_logo')) {
             $path = $request->file('company_logo')->store('logos', 'public');
             $validatedData['company_logo'] = $path;
         }
 
-        Job::create($validatedData);
+        $job = Job::create($validatedData);
+        $job->requiredSkills()->sync($requiredSkillIds);
 
         return redirect()->route('jobs.index')->with('success', 'Job listing created successfully!');
     }
 
     // @desc Display a single job listing
     // @route GET /jobs/{$id}
-    public function show(Job $job): View
+    public function show(Job $job, JobMatchService $jobMatchService): View
     {
-        return view('jobs.show')->with('job', $job);
+        $job->load('requiredSkills');
+        $candidate = auth()->user();
+
+        return view('jobs.show', [
+            'job' => $job,
+            'match' => $candidate ? $jobMatchService->matchDetails($candidate, $job) : null,
+        ]);
     }
 
     // @desc Show edit job form
@@ -89,7 +104,10 @@ class JobController extends Controller
         // check if the user is authorized
         $this->authorize('update', $job);
 
-        return view('jobs.edit')->with('job', $job);
+        return view('jobs.edit', [
+            'job' => $job->load('requiredSkills'),
+            'skills' => Skill::query()->orderBy('name')->get(),
+        ]);
     }
 
     // @desc Update job listing
@@ -122,8 +140,12 @@ class JobController extends Controller
             'company_description' => 'nullable|string',
             'company_logo' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'company_website' => 'nullable|url',
+            'required_skills' => ['required', 'array', 'min:1', 'max:20'],
+            'required_skills.*' => ['integer', 'distinct', Rule::exists('skills', 'id')],
 
         ]);
+        $requiredSkillIds = $validatedData['required_skills'] ?? [];
+        unset($validatedData['required_skills']);
 
         if ($request->hasFile('company_logo')) {
             if ($job->company_logo) {
@@ -135,6 +157,7 @@ class JobController extends Controller
         }
 
         $job->update($validatedData);
+        $job->requiredSkills()->sync($requiredSkillIds);
 
         return redirect()->route('jobs.index')->with('success', 'Job listing updated successfully!');
     }

@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,16 +15,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Truncate tables 
-        DB::table('job_listings')->truncate();
-        DB::table('users')->truncate();
-        DB::table('job_user_bookmarks')->truncate();
-        DB::table('applicants')->truncate();
+        foreach ([
+            'applicants',
+            'job_user_bookmarks',
+            'saved_searches',
+            'work_experiences',
+            'weekly_job_digest_deliveries',
+            'skill_user',
+            'job_skill',
+            'job_listings',
+            'users',
+        ] as $table) {
+            DB::table($table)->delete();
+        }
 
         $this->call(TestUserSeeder::class);
         $this->call(RandomUserSeeder::class);
         $this->call(JobSeeder::class);
         $this->call(BookmarkSeeder::class);
+        $this->call(SkillSeeder::class);
 
     }
 }

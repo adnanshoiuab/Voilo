@@ -40,6 +40,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'profile_cv_path',
+        'profile_cv_text',
     ];
 
     /**
@@ -81,5 +83,10 @@ class User extends Authenticatable
     public function savedSearches(): HasMany
     {
         return $this->hasMany(SavedSearch::class);
+    }
+
+    public function skills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class)->withTimestamps();
     }
 }

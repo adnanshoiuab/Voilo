@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\JobApplied;
 use App\Models\Applicant;
 use App\Models\Job;
+use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,6 +32,15 @@ class JobBoardWorkflowsTest extends TestCase
             'contact_email' => 'hiring@example.com',
             'user_id' => $user->id,
         ]);
+    }
+
+    public function test_job_listing_requires_at_least_one_required_skill(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('jobs.store'), $this->validJobData(['required_skills' => []]))
+            ->assertSessionHasErrors('required_skills');
     }
 
     public function test_guest_cannot_create_job_listing(): void
@@ -209,6 +219,7 @@ class JobBoardWorkflowsTest extends TestCase
             'state' => 'NY',
             'contact_email' => 'hiring@example.com',
             'company_name' => 'Example Co',
+            'required_skills' => [Skill::factory()->create()->id],
         ], $overrides);
     }
 }
